@@ -13,6 +13,7 @@
   --correct: #c8f7c5;
   --wrong: #f7c5c5;
   --border: #cccccc;
+  --primary: #4a6bdf;
 }
 
 .dark {
@@ -20,6 +21,7 @@
   --card: #1e1e1e;
   --text: #eaeaea;
   --border: #444;
+  --primary: #5a7bff;
 }
 
 body {
@@ -27,6 +29,7 @@ body {
   font-family: "Microsoft YaHei", sans-serif;
   background: var(--bg);
   color: var(--text);
+  transition: background 0.3s, color 0.3s;
 }
 
 .container {
@@ -40,49 +43,107 @@ body {
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: background 0.3s;
 }
 
 .option {
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 10px;
+  padding: 12px 15px;
   margin: 8px 0;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .option:hover {
   background: rgba(100,100,255,0.1);
+  border-color: var(--primary);
 }
 
 .correct {
   background: var(--correct);
+  border-color: #4caf50;
 }
 
 .wrong {
   background: var(--wrong);
+  border-color: #f44336;
 }
 
 .answer {
-  margin-top: 10px;
-  padding: 10px;
+  margin-top: 15px;
+  padding: 15px;
   background: rgba(0,0,0,0.05);
+  border-radius: 6px;
   display: none;
+  border-left: 4px solid var(--primary);
 }
 
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 20px;
 }
 
 button {
   padding: 8px 14px;
   margin: 5px;
   cursor: pointer;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  transition: opacity 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
 }
 
 .stats {
   font-size: 14px;
+  color: #666;
+}
+
+.dark .stats {
+  color: #aaa;
+}
+
+.progress {
+  height: 4px;
+  background: #e0e0e0;
+  border-radius: 2px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  transition: width 0.3s;
+}
+
+#result {
+  text-align: center;
+}
+
+.question-num {
+  color: var(--primary);
+  font-weight: bold;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.section-title {
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: bold;
+  margin: 25px 0 15px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary);
 }
 </style>
 </head>
@@ -96,8 +157,11 @@ button {
       <span class="stats">
         用时：<span id="time">00:00</span> ｜  
         得分：<span id="score">0</span> ｜  
-        已做：<span id="done">0</span>
+        已做：<span id="done">0</span>/<span id="total">0</span>
       </span>
+      <div class="progress">
+        <div class="progress-bar" id="progress"></div>
+      </div>
     </div>
     <div>
       <button onclick="toggleDark()">🌙/☀️</button>
@@ -108,20 +172,16 @@ button {
 
   <div id="quiz"></div>
 
-  <div id="result" class="card"></div>
+  <div id="result" class="card" style="display:none;"></div>
 
 </div>
 
 <script>
-/* ========= 题库（下一条消息会完整替换这里） ========= */
-
-<script>
+/* ========= 题库（根据提供的试卷更新） ========= */
 let questions = [
-
-/* ========= 一、远古、夏、商 ========= */
-
+// 一、远古、夏、商
 {
-  question: "迄今所见我国最早的乐器是：",
+  question: "迄今所见我国最早的乐器是___。",
   options: ["河姆渡骨哨", "陶寺鼍鼓", "贾湖骨笛"],
   answer: 2,
   explanation: "贾湖骨笛出土于河南舞阳贾湖遗址，距今约8000–9000年，是目前考古发现最早、音阶关系最明确的乐器实物。"
@@ -133,32 +193,37 @@ let questions = [
   explanation: "安阳为商代晚期都城殷墟所在地，武官村属商代遗址，虎纹石磬为商代礼乐器。"
 },
 {
-  question: "歌词为“断竹，续竹，飞土，逐宍”的古歌谣是：",
+  question: "歌词为“断竹，续竹，飞土，逐宍”的古歌谣，传说是黄帝时期的",
   options: ["《弹歌》", "《候人歌》", "《时日曷丧》"],
   answer: 0,
   explanation: "该歌词见于《吕氏春秋》，相传为黄帝时期的《弹歌》，反映原始狩猎歌舞。"
 },
 {
-  question: "相传伶伦是___时期的乐官。",
+  question: "相传___时的乐官是伶伦。",
   options: ["黄帝", "颛顼", "帝喾"],
   answer: 0,
   explanation: "传说伶伦奉黄帝之命制十二律，是中国律制起源的重要人物。"
 },
 {
-  question: "舜帝的乐官，负责音乐教育的是：",
+  question: "文献中舜帝乐官___负责音乐教育。",
   options: ["飞龙", "咸黑", "夔"],
   answer: 2,
   explanation: "《尚书》记载夔为舜帝乐官，主管音乐教育与礼乐制度。"
 },
 {
-  question: "“三人操牛尾，投足以歌八阕”描述的是：",
+  question: "“三人操牛尾，投足以歌八阕”是乐舞___的表演形式。",
   options: ["《云门》", "葛天氏之乐", "朱襄氏之乐"],
   answer: 1,
   explanation: "这是对葛天氏之乐的描述，体现原始社会集体性歌舞。"
 },
+{
+  question: "名词解释：贾湖骨笛（本题为知识点复习，请选择最相关描述）",
+  options: ["出土于河南舞阳贾湖遗址，距今约8000-9000年", "商代打击乐器，用于祭祀", "西周礼乐器，象征等级"],
+  answer: 0,
+  explanation: "贾湖骨笛出土于河南舞阳贾湖遗址，距今约8000–9000年，是目前考古发现最早、音阶关系最明确的乐器实物。"
+},
 
-/* ========= 二、西周 ========= */
-
+// 二、西周（一）基础题
 {
   question: "《云门》是___时期的乐舞。",
   options: ["黄帝", "尧帝", "舜帝"],
@@ -166,769 +231,857 @@ let questions = [
   explanation: "《云门》是“六代之乐”之一，对应黄帝时期。"
 },
 {
-  question: "被孔子誉为“尽善尽美”的乐舞是：",
+  question: "被孔子誉为“尽善尽美”的乐舞是___。",
   options: ["《咸池》", "《箫韶》", "《夏籥》"],
   answer: 1,
   explanation: "孔子高度评价舜乐《箫韶》，称其尽善尽美。"
 },
 {
-  question: "西周礼乐制度中，诸侯的乐悬规格是：",
+  question: "西周礼乐制度中，诸侯的乐悬规格是___。",
   options: ["四面悬", "三面悬", "一面悬"],
   answer: 1,
   explanation: "诸侯使用轩悬（三面悬），天子为宫悬（四面）。"
 },
 {
-  question: "“六代之乐”中周代的乐舞是：",
+  question: "“六代之乐”中，周代的乐舞是___。",
   options: ["《大濩》", "《离骚》", "《大武》"],
   answer: 2,
   explanation: "周代的乐舞为《大武》。"
 },
 {
-  question: "周代音乐机构的最高领导者是：",
+  question: "周代音乐机构的最高领导者是___。",
   options: ["国子", "大司乐", "协律都尉"],
   answer: 1,
   explanation: "大司乐是西周礼乐制度中的最高音乐官职。"
 },
 {
-  question: "古代用于祭祀天地、祖先的音乐称为：",
+  question: "古代用于祭祀天地山川、神灵祖先的音乐称___。",
   options: ["礼乐", "雅乐", "燕乐"],
   answer: 1,
   explanation: "雅乐主要用于国家祭祀和重大礼仪活动。"
 },
 {
-  question: "“郑卫之音”后来泛指：",
-  options: ["民间娱乐性音乐", "祭祀音乐", "宫廷雅乐"],
+  question: "___原指春秋时期的民间音乐，后泛指不符合“雅乐”特征的娱乐性音乐。",
+  options: ["郑卫之音", "伊耆氏之乐", "四夷之乐"],
   answer: 0,
   explanation: "后世将郑卫之音泛指不符合雅乐规范的娱乐性音乐。"
 },
 {
-  question: "周代“八音”是以乐器的___分类。",
+  question: "周代出现的“八音”是以乐器的___进行分类。",
   options: ["材质", "演奏方式", "应用场合"],
   answer: 0,
   explanation: "八音按金、石、土、革、丝、木、匏、竹等材质分类。"
 },
 {
-  question: "笙属于八音中的哪一类？",
+  question: "笙属于“八音”中的___类。",
   options: ["金", "土", "匏"],
   answer: 2,
   explanation: "笙以匏作簧斗，属匏类乐器。"
 },
 
-/* ========= 曾侯乙编钟 ========= */
-
+// 二、西周（二）曾侯乙编钟与先秦乐论
 {
-  question: "曾侯乙墓出土的编钟符合哪一级礼乐规格？",
+  question: "曾侯乙墓出土钟磬乐器符合___的礼乐规格。",
   options: ["王宫悬", "诸侯轩悬", "卿大夫判悬"],
   answer: 1,
   explanation: "曾侯乙为诸侯，其编钟规格符合诸侯轩悬。"
 },
 {
-  question: "曾侯乙编钟共___枚，其中可发音___枚。",
+  question: "曾侯乙编钟共___枚，其中参与发音的乐钟共___枚。",
   options: ["65、65", "45、19", "65、64"],
   answer: 2,
   explanation: "曾侯乙编钟共65枚，其中64枚可发音。"
 },
 {
-  question: "以下哪项不是曾侯乙编钟提供的历史信息？",
+  question: "___不是曾侯乙编钟所呈现的珍贵历史信息。",
   options: ["合瓦型钟体", "一钟双音", "钟律体系"],
   answer: 0,
-  explanation: "合瓦型钟体不是曾侯乙编钟的特征。"
+  explanation: "合瓦型钟体是中国古代编钟的普遍特征，不是曾侯乙编钟特有的历史信息。"
 },
-
-/* ========= 先秦乐论 ========= */
-
 {
-  question: "中国传统律制中最早记载于《管子·地员》的是：",
+  question: "中国传统律制___最早被记录在《管子·地员》中。",
   options: ["三分损益律", "纯律", "新律"],
   answer: 0,
   explanation: "《管子·地员》最早系统记载三分损益律。"
 },
 {
-  question: "中国最早的诗歌总集是：",
+  question: "中国最早的一部诗歌总集是___。",
   options: ["《诗经》", "《楚辞》", "《越人歌》"],
   answer: 0,
   explanation: "《诗经》是中国最早的诗歌总集。"
 },
 {
-  question: "《诗经》中的“风”指的是：",
+  question: "《诗经》中的“风”指的是当时的___。",
   options: ["贵族歌曲", "祭祀乐歌", "各地民歌"],
   answer: 2,
   explanation: "“国风”反映各地民间歌谣。"
 },
 {
-  question: "屈原根据民间祭神歌创作的大型组歌是：",
+  question: "屈原的___是根据民间祭神歌创作的大型组歌。",
   options: ["《离骚》", "《九歌》", "《楚辞》"],
   answer: 1,
   explanation: "《九歌》源于楚地祭神歌舞。"
 },
 {
-  question: "“余音绕梁，三日不绝”形容的歌手是：",
+  question: "被誉为“余音绕梁，三日不绝”的歌手是___。",
   options: ["秦青", "薛谭", "韩娥"],
   answer: 2,
   explanation: "该典故出自韩娥的歌唱艺术。"
 },
 {
-  question: "师涓、师旷中的“师”指的是：",
+  question: "师涓、师襄、师旷等音乐家称呼中的“师”是指他们的___。",
   options: ["姓氏", "官职", "能力"],
   answer: 1,
   explanation: "“师”是古代音乐官职称谓。"
-}
-/* ========= 三、秦汉魏晋南北朝 ========= */
+},
 
-questions.push(
-
+// 三、秦汉魏晋南北朝
 {
-  question: "先秦儒家音乐思想的集大成之作是：",
+  question: "___是先秦儒家音乐思想的集大成之作。",
   options: ["《礼记》", "《乐记》", "《论语》"],
   answer: 1,
   explanation: "《乐记》系统总结了先秦儒家关于音乐的社会功能、审美意义和教化作用，是儒家音乐思想的集大成之作。"
 },
-
 {
-  question: "我国说唱音乐的鼻祖是：",
+  question: "我国说唱音乐的鼻祖是___。",
   options: ["《管子·地员》", "《荀子·成相》", "《墨子·非乐》"],
   answer: 1,
   explanation: "《荀子·成相》采用押韵、节奏性语言，具备说唱特征，被认为是中国说唱音乐的鼻祖。"
 },
-
 {
-  question: "墨家提出的音乐观念是：",
+  question: "墨家提出的音乐观念是___。",
   options: ["倡乐", "非乐", "天籁"],
   answer: 1,
   explanation: "墨家从功利角度出发，反对音乐的奢侈浪费，提出“非乐”思想。"
 },
-
 {
-  question: "“大音希声”这一思想是由谁提出的？",
+  question: "“大音希声”是___提出的。",
   options: ["老子", "庄子", "荀子"],
   answer: 0,
   explanation: "“大音希声”出自《道德经》，为老子的哲学与音乐美学思想。"
 },
-
 {
-  question: "战国已设、秦汉继承的宫廷音乐机构是：",
+  question: "战国已设，秦汉继承的宫廷音乐机构是___。",
   options: ["大司乐", "乐府", "教坊"],
   answer: 1,
   explanation: "乐府起源于战国，秦汉沿用并发展，成为重要的国家音乐机构。"
 },
-
 {
-  question: "汉乐府的主要职责是：",
+  question: "汉乐府的主要职责是___。",
   options: ["采诗", "教国子", "歌舞表演"],
   answer: 0,
   explanation: "汉乐府的重要职能是采集民间歌谣，用以观风俗、察民情。"
 },
-
 {
-  question: "汉武帝时期，乐府的最高领导人是：",
+  question: "___是汉武帝时乐府的最高领导人。",
   options: ["蔡琰", "京房", "李延年"],
   answer: 2,
   explanation: "李延年深受汉武帝重用，主持乐府事务，是当时最高音乐官员。"
 },
-
 {
-  question: "“丝竹更相和，执节者歌”描述的是哪种表演形式？",
+  question: "“丝竹更相和，执节者歌”是___的表演方式。",
   options: ["徒歌", "但歌", "相和歌"],
   answer: 2,
   explanation: "相和歌是以丝竹伴奏、歌唱为主的合奏演唱形式。"
 },
-
 {
-  question: "在相和歌基础上加入舞蹈，形成了：",
+  question: "在相和歌基础上加入舞蹈形成___。",
   options: ["相和大曲", "清商大曲", "燕乐大曲"],
   answer: 0,
   explanation: "相和大曲是在相和歌基础上综合歌、舞、乐的表演形式。"
 },
-
 {
-  question: "汉代民间说唱、杂技、歌舞的总称是：",
+  question: "汉代民间说唱、杂技总称___。",
   options: ["百戏", "角抵", "俳优"],
   answer: 0,
   explanation: "百戏是汉代对多种民间表演艺术的统称。"
 },
-
 {
-  question: "鼓吹乐源自北方草原民族，并在___时期进入中原宫廷。",
+  question: "鼓吹乐源自北方草原民族，___进入中原宫廷。",
   options: ["战国", "秦代", "汉代"],
   answer: 2,
   explanation: "鼓吹乐在汉代被引入宫廷，成为军旅和仪仗音乐的重要组成部分。"
 },
-
 {
-  question: "与蔡文姬身世密切相关的琴曲是：",
+  question: "琴曲___与蔡文姬的身世有关。",
   options: ["《胡笳十八拍》", "《广陵散》", "《高山流水》"],
   answer: 0,
   explanation: "《胡笳十八拍》反映了蔡文姬被掳北方的悲苦经历。"
 },
-
 {
-  question: "战国、秦汉时期流行的击弦乐器是：",
+  question: "战国、秦汉时期流行的击弦乐器是___。",
   options: ["箜篌", "琵琶", "筑"],
   answer: 2,
   explanation: "筑是一种击弦乐器，在战国至秦汉时期广泛流行。"
 },
-
 {
-  question: "箜篌分为___和竖箜篌两种。",
+  question: "箜篌分___和竖箜篌两种。",
   options: ["凤首箜篌", "卧箜篌", "胡箜篌"],
   answer: 1,
   explanation: "中国古代箜篌主要分为卧箜篌和竖箜篌。"
 },
-
 {
-  question: "魏晋南北朝时流入中国的琵琶不包括：",
+  question: "魏晋南北朝时流入中国的琵琶不包括___。",
   options: ["曲项琵琶", "五弦琵琶", "阮咸琵琶"],
   answer: 2,
   explanation: "阮咸琵琶为中原本土发展乐器，并非外来传入。"
 },
-
 {
-  question: "汉代流行的卧箜篌名曲是：",
+  question: "汉代流行的卧箜篌名曲是___。",
   options: ["《广陵散》", "《公无渡河曲》", "《碣石调》"],
   answer: 1,
   explanation: "《公无渡河曲》是汉代著名的卧箜篌曲。"
 },
-
 {
-  question: "京房提出“竹声不可以度调”，并制造了律器：",
+  question: "京房提出“竹声不可以度调”，制造了律器___。",
   options: ["京房准", "京房六十律", "律管"],
   answer: 0,
   explanation: "京房制造“京房准”，用于精确测定音高。"
 },
-
 {
-  question: "京房认为在第___律时，基本实现“黄钟还原”。",
+  question: "京房认为在第___律时，基本达到“黄钟还原”。",
   options: ["13；执始", "53；色盲", "54；色盲"],
   answer: 2,
   explanation: "京房认为在第54律时基本实现黄钟还原，是律学中的重要观点。"
 },
-
 {
-  question: "一个古代音差约为多少音分？",
+  question: "一个古代音差是___音分。",
   options: ["24", "702", "3.615"],
   answer: 2,
   explanation: "古代音差约为3.615音分，是律学计算中的重要数值。"
 },
-
 {
-  question: "“竹林七贤”中善弹《广陵散》的是：",
+  question: "“竹林七贤”中___善弹《广陵散》。",
   options: ["嵇康", "阮籍", "阮咸"],
   answer: 0,
   explanation: "嵇康精于琴艺，尤以《广陵散》著称。"
 },
-
 {
-  question: "琴曲《广陵散》的背景故事是：",
+  question: "琴曲《广陵散》或以___为背景故事。",
   options: ["荆轲刺秦王", "聂政刺韩王", "伯牙子期"],
   answer: 1,
   explanation: "《广陵散》多以聂政刺韩王的故事为背景。"
 },
-
 {
-  question: "“心之于声，明为二物”出自嵇康的：",
+  question: "“心之于声，明为二物”出自嵇康所著___。",
   options: ["《声无哀乐论》", "《乐记》", "《乐论》"],
   answer: 0,
   explanation: "嵇康在《声无哀乐论》中提出音乐审美的独立性。"
 },
-
 {
-  question: "“竹林七贤”中阮籍创作的琴曲是：",
+  question: "“竹林七贤”中的阮籍创作了琴曲___。",
   options: ["《离骚》", "《酒狂》", "《幽兰》"],
   answer: 1,
   explanation: "《酒狂》为阮籍所作，体现魏晋名士精神。"
 },
-
 {
-  question: "东晋南渡后，汉魏旧曲与吴西曲结合形成：",
+  question: "东晋南渡后，北方的汉魏旧曲与南方的吴西曲结合，被称为___。",
   options: ["相和歌", "鼓子词", "清商乐"],
   answer: 2,
   explanation: "清商乐是南北音乐融合的重要成果。"
 },
-
 {
-  question: "北朝歌舞戏《兰陵王入阵曲》又称：",
+  question: "北朝歌舞戏《兰陵王入阵曲》又称___。",
   options: ["《代面》", "《钵头》", "《踏谣娘》"],
   answer: 0,
   explanation: "《兰陵王入阵曲》因演员戴面具表演，又称《代面》。"
 },
-
 {
-  question: "荀勖发现宫廷用笛音高不准，提出需要：",
+  question: "荀勖发现宫廷用笛音高不准，需要“___”。",
   options: ["内部调整", "管口校正", "五旦七调"],
+  answer: 1,
+  explanation: "荀勖提出管口校正概念以解决律管发音不准问题。"
+},
+
+// 四、隋唐（一）乐律与乐部
+{
+  question: "南朝提出新律的人是___。",
+  options: ["荀勖", "何承天", "苏祗婆"],
+  answer: 1,
+  explanation: "何承天创立了接近十二平均律的“新律”。"
+},
+{
+  question: "龟兹乐人___将“五旦七调”理论带入中原。",
+  options: ["苏祗婆", "李延年", "何承天"],
+  answer: 0,
+  explanation: "龟兹音乐家苏祗婆将西域乐律理论“五旦七调”传入中原。"
+},
+{
+  question: "隋初的宫廷燕乐使用___。",
+  options: ["七部乐", "九部乐", "十部乐"],
+  answer: 0,
+  explanation: "隋初设七部乐，后发展为九部乐、十部乐。"
+},
+{
+  question: "下列属于七部乐的是___。",
+  options: ["高丽伎", "疏勒伎", "高昌伎"],
+  answer: 0,
+  explanation: "高丽伎是七部乐之一，疏勒伎和高昌伎是后来增加的。"
+},
+{
+  question: "唐代宫廷音乐中，技艺水平更高的乐部是___。",
+  options: ["坐部伎", "立部伎", "雅乐"],
+  answer: 0,
+  explanation: "坐部伎演奏技艺更高，常在小型场合表演。"
+},
+{
+  question: "唐代燕乐、雅乐中歌颂李世民军功的乐曲是___。",
+  options: ["《破阵乐》", "《景云乐》", "《霓裳》"],
+  answer: 0,
+  explanation: "《破阵乐》是歌颂唐太宗李世民武功的乐曲。"
+},
+{
+  question: "唐大曲的结构主要分为散序、___、曲破。",
+  options: ["舞遍", "乱", "中序"],
   answer: 2,
-  explanation: "荀勖提出应以“五旦七调”校正音律体系。"
-}
-/* ========= 四、隋唐 ========= */
-
-questions.push(
-
-{
-  question: "隋唐时期中央设立、主管宫廷音乐的机构是：",
-  options: ["乐府", "教坊", "大司乐"],
-  answer: 1,
-  explanation: "隋唐时期设立教坊，专门负责宫廷音乐、歌舞的管理与训练。"
+  explanation: "唐大曲结构一般为：散序（散板）—中序（慢板）—曲破（快板）。"
 },
-
 {
-  question: "唐代教坊下设的专职表演机构称为：",
-  options: ["梨园", "清商署", "鼓吹署"],
-  answer: 0,
-  explanation: "梨园是唐玄宗时期设立的专门培养歌舞艺人的机构。"
-},
-
-{
-  question: "被后世尊称为“梨园祖师”的皇帝是：",
-  options: ["唐高祖", "唐太宗", "唐玄宗"],
+  question: "据载唐玄宗据《婆罗门曲》改编___。",
+  options: ["《秦王破阵乐》", "《景云河清歌》", "《霓裳羽衣曲》"],
   answer: 2,
-  explanation: "唐玄宗李隆基精通音乐，亲自参与创作与训练，因此被尊为梨园祖师。"
+  explanation: "《霓裳羽衣曲》由唐玄宗据西域《婆罗门曲》改编创作。"
 },
 
+// 四、隋唐（二）音乐机构与乐种
 {
-  question: "唐代宫廷音乐的主体是：",
-  options: ["清商乐", "燕乐", "雅乐"],
-  answer: 1,
-  explanation: "燕乐以娱乐性为主，是唐代宫廷音乐的核心内容。"
-},
-
-{
-  question: "隋唐燕乐体系中，具有代表性的乐舞组合称为：",
-  options: ["十部乐", "九部乐", "七部乐"],
+  question: "唐代的太乐署、鼓吹署归___管辖。",
+  options: ["太常寺", "宫廷", "皇帝"],
   answer: 0,
-  explanation: "隋唐时期形成了著名的“十部乐”体系，反映中外音乐交流。"
+  explanation: "太乐署、鼓吹署隶属于太常寺。"
 },
-
 {
-  question: "十部乐中，属于中原传统音乐的是：",
-  options: ["清商乐", "龟兹乐", "高昌乐"],
-  answer: 0,
-  explanation: "清商乐源自汉魏旧曲，是中原音乐的重要代表。"
-},
-
-{
-  question: "龟兹乐在音乐风格上的主要特点是：",
-  options: ["庄重典雅", "节奏鲜明、旋律华丽", "旋律单一"],
+  question: "唐代专门管理雅乐、燕乐的机构是___。",
+  options: ["太常寺", "太乐署", "鼓吹署"],
   answer: 1,
-  explanation: "龟兹乐以节奏感强、旋律装饰性强著称，对中原音乐影响深远。"
+  explanation: "太乐署专门管理雅乐和燕乐。"
 },
-
 {
-  question: "唐代大曲的结构通常包括：",
-  options: ["散序—中序—破", "引子—慢板—快板", "序—歌—舞"],
-  answer: 0,
-  explanation: "唐大曲一般由散序、中序、破三部分构成，层次分明。"
-},
-
-{
-  question: "唐代著名的大曲《霓裳羽衣曲》的创作者是：",
-  options: ["唐玄宗", "杨贵妃", "李龟年"],
-  answer: 0,
-  explanation: "《霓裳羽衣曲》相传由唐玄宗依据西域音乐素材改编创作。"
-},
-
-{
-  question: "《霓裳羽衣曲》在艺术风格上属于：",
-  options: ["法曲", "清乐", "雅乐"],
-  answer: 0,
-  explanation: "法曲是唐代在燕乐基础上吸收外来音乐形成的高水平乐舞形式。"
-},
-
-{
-  question: "唐代音乐理论著作《乐书》的作者是：",
-  options: ["陈旸", "沈括", "杜佑"],
-  answer: 0,
-  explanation: "陈旸所著《乐书》系统总结了唐宋以前的音乐理论成果。"
-},
-
-{
-  question: "唐代用于军旅、仪仗的重要音乐形式是：",
-  options: ["相和歌", "鼓吹乐", "清商乐"],
+  question: "唐代负责教育、考核宫廷乐工的机构是___。",
+  options: ["太常寺", "太乐署", "鼓吹署"],
   answer: 1,
-  explanation: "鼓吹乐在唐代广泛用于军旅、仪仗和庆典场合。"
+  explanation: "太乐署负责乐工的教育和考核。"
 },
-
 {
-  question: "唐代琵琶艺术高度发展，其演奏方式主要为：",
-  options: ["横抱弹奏", "竖抱弹奏", "击弦"],
-  answer: 1,
-  explanation: "唐代琵琶多为竖抱弹奏，技法成熟，表现力丰富。"
-},
-
-{
-  question: "唐代最具代表性的外来乐器之一是：",
-  options: ["筝", "琵琶", "箫"],
-  answer: 1,
-  explanation: "曲项琵琶等经西域传入，对唐代音乐产生重要影响。"
-},
-
-{
-  question: "唐代音乐中“坐部伎”与“立部伎”的主要区别在于：",
-  options: ["表演人数", "演出场合与规模", "使用乐器"],
-  answer: 1,
-  explanation: "坐部伎多用于小型、近侍表演，立部伎规模更大、场面宏大。"
-},
-
-{
-  question: "唐代诗乐关系极为密切，下列诗人中被称为“诗仙”的是：",
-  options: ["杜甫", "白居易", "李白"],
+  question: "唐代设立的俗乐音乐机构是教坊和___。",
+  options: ["乐府", "法部", "梨园"],
   answer: 2,
-  explanation: "李白诗歌豪放飘逸，常被谱曲歌唱，与唐代音乐关系密切。"
+  explanation: "梨园是唐代设立的专门培养歌舞艺人的俗乐机构。"
 },
-
 {
-  question: "白居易提出“文章合为时而著，歌诗合为事而作”，体现了：",
-  options: ["音乐娱乐性", "音乐教化与现实性", "音乐宗教性"],
+  question: "唐代教坊是专门教习___的音乐机构。",
+  options: ["歌舞", "法曲", "器乐"],
+  answer: 0,
+  explanation: "教坊主要教习歌舞等俗乐表演。"
+},
+{
+  question: "唐代梨园中为培养儿童早期音乐技艺设立了___。",
+  options: ["皇帝梨园弟子", "伶官", "小部音声"],
+  answer: 2,
+  explanation: "小部音声是梨园中专为培养儿童音乐技能设立的机构。"
+},
+{
+  question: "隋初的音乐大讨论，史称___。",
+  options: ["开皇乐议", "开皇乐论", "二十八调"],
+  answer: 0,
+  explanation: "隋初关于音律、乐制的大讨论被称为“开皇乐议”。"
+},
+{
+  question: "隋代郑译提出的音乐理论是___。",
+  options: ["五旦七调", "八十四调", "二十八调"],
   answer: 1,
-  explanation: "白居易强调音乐与现实生活、社会功能的结合。"
+  explanation: "郑译根据苏祗婆的“五旦七调”理论提出“八十四调”体系。"
 },
-
 {
-  question: "唐代民间说唱音乐进一步发展，为后世___奠定基础。",
-  options: ["戏曲", "词", "散曲"],
-  answer: 0,
-  explanation: "唐代说唱、歌舞艺术的发展为宋元戏曲的形成奠定基础。"
-}
-/* ========= 五、宋金元 ========= */
-
-questions.push(
-
-{
-  question: "宋代城市音乐生活高度繁荣，其重要社会背景是：",
-  options: ["宗法制度加强", "市民阶层兴起", "宫廷音乐衰落"],
+  question: "古代音乐术语“闰”的含义是___。",
+  options: ["变徵", "清羽", "变宫"],
   answer: 1,
-  explanation: "宋代商品经济发展，市民阶层壮大，推动了城市音乐和娱乐文化的繁荣。"
+  explanation: "“闰”指清羽，即降低半音的羽音。"
+},
+{
+  question: "五代王朴运用弦乐器实践确定纯八度的准确比值是___。",
+  options: ["3:2", "1:1", "2:1"],
+  answer: 2,
+  explanation: "纯八度的频率比为2:1。"
+},
+{
+  question: "日本留学生吉备真备将武则天敕撰的___带到日本。",
+  options: ["《教坊记》", "《乐书要录》", "《羯鼓录》"],
+  answer: 1,
+  explanation: "《乐书要录》由吉备真备带回日本，对日本音乐发展影响深远。"
+},
+{
+  question: "《乐府杂录》的作者是___。",
+  options: ["崔令钦", "南卓", "段安节"],
+  answer: 2,
+  explanation: "段安节著有《乐府杂录》，记录唐代音乐机构、乐种等。"
+},
+{
+  question: "被唐玄宗称为“八音之领袖”的乐器是___。",
+  options: ["琵琶", "筚篥", "羯鼓"],
+  answer: 2,
+  explanation: "唐玄宗喜爱羯鼓，称其为“八音之领袖”。"
+},
+{
+  question: "日本正仓院保留了___种唐代琵琶。",
+  options: ["2", "3", "4"],
+  answer: 2,
+  explanation: "日本正仓院保留有4种唐代琵琶。"
+},
+{
+  question: "___唐代流行并传入日本，后成为日本代表性乐器。",
+  options: ["琵琶", "尺八", "古琴"],
+  answer: 1,
+  explanation: "尺八在唐代流行，后传入日本成为代表性乐器。"
 },
 
+// 四、隋唐（三）琴乐与说唱
 {
-  question: "宋代城市中专供演出、娱乐的场所称为：",
-  options: ["瓦舍", "教坊", "梨园"],
+  question: "《碣石调·幽兰》使用___记谱法。",
+  options: ["文字谱", "减字谱", "工尺谱"],
   answer: 0,
-  explanation: "瓦舍是宋代城市中集歌舞、说唱、杂技于一体的娱乐场所。"
+  explanation: "《碣石调·幽兰》是目前所见唯一的唐代文字谱琴曲。"
+},
+{
+  question: "唐代___创制了减字谱。",
+  options: ["丘明", "陈康士", "曹柔"],
+  answer: 2,
+  explanation: "唐代曹柔创制了古琴减字谱。"
+},
+{
+  question: "唐代减字谱不计节奏、节拍，需要琴人___。",
+  options: ["打谱", "译谱", "传谱"],
+  answer: 0,
+  explanation: "减字谱只记录指法音位，节奏需琴人“打谱”确定。"
+},
+{
+  question: "晚唐琴家陈康士创作的琴曲是___。",
+  options: ["《广陵散》", "《离骚》", "《幽兰》"],
+  answer: 1,
+  explanation: "陈康士创作了琴曲《离骚》。"
+},
+{
+  question: "敦煌乐谱是___的指位谱。",
+  options: ["四弦四相琵琶", "五弦琵琶", "阮咸琵琶"],
+  answer: 0,
+  explanation: "敦煌乐谱是四弦四相琵琶的指位谱。"
+},
+{
+  question: "《阳关三叠》是一首唐代著名的___，后演变为琴歌。",
+  options: ["唐诗", "曲子", "琴曲"],
+  answer: 1,
+  explanation: "《阳关三叠》原为唐代曲子，后演变为琴歌。"
+},
+{
+  question: "唐代盛行的歌舞小戏___有参军、苍鹘两个角色。",
+  options: ["百戏", "歌舞戏", "参军戏"],
+  answer: 2,
+  explanation: "参军戏是唐代流行的戏剧形式，有参军、苍鹘两个主要角色。"
+},
+{
+  question: "唐代的说唱艺术___源于佛教。",
+  options: ["成相", "俗讲", "鼓子词"],
+  answer: 1,
+  explanation: "俗讲是唐代佛教讲经说法的形式，后发展为说唱艺术。"
 },
 
+// 五、宋金元
 {
-  question: "瓦舍中分设的不同演出区域称为：",
-  options: ["勾栏", "乐坊", "戏台"],
+  question: "北宋以来，___开始成为音乐发展的主要潮流。",
+  options: ["市民音乐", "文人音乐", "宗教音乐"],
   answer: 0,
+  explanation: "宋代商品经济繁荣，市民音乐成为音乐发展的主要潮流。"
+},
+{
+  question: "宋代瓦舍中，专门的民间艺术表演场所称___。",
+  options: ["瓦肆", "乐府", "勾栏"],
+  answer: 2,
   explanation: "勾栏是瓦舍内专门进行表演的小型场所。"
 },
-
 {
-  question: "宋代说唱音乐中，用散文夹杂韵文表演的形式是：",
-  options: ["词", "诸宫调", "鼓子词"],
+  question: "不能入勾栏，只在街头巷尾表演的艺人称___。",
+  options: ["搊弹家", "路岐人", "音声人"],
   answer: 1,
-  explanation: "诸宫调通过多宫调转换叙事，是宋代成熟的说唱艺术形式。"
+  explanation: "路岐人指在街头流动演出的艺人。"
 },
-
 {
-  question: "诸宫调在艺术结构上的最大特点是：",
-  options: ["一曲一调", "多宫调交替", "即兴创作"],
-  answer: 1,
-  explanation: "诸宫调通过频繁转换宫调来配合长篇叙事。"
-},
-
-{
-  question: "宋代最具代表性的声乐体裁是：",
-  options: ["诗", "词", "曲"],
-  answer: 1,
-  explanation: "宋词与音乐结合紧密，是宋代最具代表性的声乐文学形式。"
-},
-
-{
-  question: "宋词在演唱时所依附的曲调称为：",
-  options: ["宫调", "词牌", "大曲"],
-  answer: 1,
-  explanation: "词牌规定了词的字数、平仄与旋律结构。"
-},
-
-{
-  question: "“凡有井水处，即能歌柳词”赞誉的是：",
-  options: ["苏轼", "辛弃疾", "柳永"],
+  question: "在缠令、缠达基础上发展起来的歌曲艺术是___。",
+  options: ["叫声", "货郎儿", "唱赚"],
   answer: 2,
-  explanation: "柳永的词通俗流行，广泛传唱于市井之间。"
+  explanation: "唱赚是在缠令、缠达基础上发展起来的宋代歌曲艺术。"
 },
-
 {
-  question: "宋代音乐理论著作《梦溪笔谈》的作者是：",
-  options: ["沈括", "欧阳修", "周密"],
-  answer: 0,
-  explanation: "沈括在《梦溪笔谈》中涉及律学、乐器、音律计算等内容。"
-},
-
-{
-  question: "宋代出现并用于记写旋律的记谱法是：",
-  options: ["工尺谱", "减字谱", "律吕字谱"],
-  answer: 0,
-  explanation: "工尺谱在宋代广泛用于记写器乐和声乐旋律。"
-},
-
-{
-  question: "古琴减字谱在___时期趋于成熟。",
-  options: ["唐代", "宋代", "元代"],
-  answer: 1,
-  explanation: "宋代古琴艺术发展成熟，减字谱系统完善。"
-},
-
-{
-  question: "金代北方民间流行、后与宋词融合发展的音乐形式是：",
-  options: ["北曲", "南曲", "诸宫调"],
-  answer: 0,
-  explanation: "北曲源于北方民间音乐，为元曲的重要基础。"
-},
-
-{
-  question: "元代戏曲音乐的成熟标志是：",
-  options: ["杂剧形成", "南戏兴盛", "昆山腔出现"],
-  answer: 0,
-  explanation: "元杂剧在结构、角色、音乐方面高度成熟。"
-},
-
-{a
-  question: "元杂剧通常由___角色演唱全剧主唱部分。",
-  options: ["正旦", "末", "净"],
-  answer: 1,
-  explanation: "元杂剧采用“一人主唱”的体制，通常由末或正旦担任。"
-},
-
-{
-  question: "元杂剧音乐所使用的曲调体系是：",
-  options: ["词牌体", "曲牌体", "大曲体"],
-  answer: 1,
-  explanation: "曲牌体是元杂剧音乐结构的核心。"
-},
-
-{
-  question: "元曲按地域风格主要分为：",
-  options: ["雅曲与俗曲", "南曲与北曲", "官腔与民腔"],
-  answer: 1,
-  explanation: "南曲柔美细腻，北曲刚健豪放。"
-},
-
-{
-  question: "被誉为“曲状元”的元代戏曲作家是：",
-  options: ["关汉卿", "马致远", "白朴"],
-  answer: 0,
-  explanation: "关汉卿是元杂剧成就最高的作家之一。"
-},
-
-{
-  question: "元代散曲在体制上分为：",
-  options: ["小令与套数", "令与慢词", "引子与破"],
-  answer: 0,
-  explanation: "散曲包括独立成篇的小令和由多支曲组成的套数。"
-},
-
-{
-  question: "宋金元时期音乐发展的总体特征是：",
-  options: ["宫廷主导", "宗教主导", "市民音乐兴盛"],
+  question: "词调音乐的变奏手法有减字、偷声、摊破、___。",
+  options: ["令引", "缠达", "犯调"],
   answer: 2,
-  explanation: "这一时期音乐重心逐渐由宫廷转向市民社会。"
+  explanation: "犯调是词调音乐的变奏手法之一，指转换宫调。"
+},
+{
+  question: "宋代音乐学家、格律派词人___的作品集《白石道人歌曲》中有___首自度曲。",
+  options: ["姜夔、14", "姜夔、17", "张五牛、18"],
+  answer: 1,
+  explanation: "姜夔《白石道人歌曲》收录17首自度曲，附有俗字谱。"
+},
+{
+  question: "以下没有出现在《白石道人歌曲》中的记谱法是___。",
+  options: ["减字谱", "俗字谱", "工尺谱"],
+  answer: 0,
+  explanation: "《白石道人歌曲》使用俗字谱记录歌曲，没有减字谱。"
+},
+{
+  question: "散曲、元杂剧合称___。",
+  options: ["南曲", "北曲", "南北合套"],
+  answer: 1,
+  explanation: "北曲包括散曲和杂剧，与南曲相对。"
+},
+{
+  question: "《元微之崔莺莺调·蝶恋花》是一部___作品。",
+  options: ["鼓子词", "昆曲", "杂剧"],
+  answer: 0,
+  explanation: "《元微之崔莺莺调·蝶恋花》是宋代鼓子词作品。"
+},
+{
+  question: "诸宫调由北宋勾栏艺人___首创。",
+  options: ["姜夔", "孔三传", "张五牛"],
+  answer: 1,
+  explanation: "诸宫调由北宋艺人孔三传首创。"
+},
+{
+  question: "《西厢记诸宫调》的作者是___。",
+  options: ["关汉卿", "王实甫", "董解元"],
+  answer: 2,
+  explanation: "《西厢记诸宫调》由金代董解元创作。"
+},
+{
+  question: "陶真是宋代一种在___流行的说唱音乐形式。",
+  options: ["城市", "乡村", "寺院"],
+  answer: 1,
+  explanation: "陶真是宋代在农村流行的说唱音乐形式。"
+},
+{
+  question: "《风雅十二诗谱》是用___记写。",
+  options: ["律吕字谱", "俗字谱", "工尺谱"],
+  answer: 0,
+  explanation: "《风雅十二诗谱》使用律吕字谱记写。"
+},
+{
+  question: "宋杂剧的结构有___、正杂剧、散段。",
+  options: ["犯调", "小令", "艳段"],
+  answer: 2,
+  explanation: "宋杂剧结构：艳段（开场）—正杂剧（主体）—散段（结尾）。"
+},
+{
+  question: "宋杂剧表演中，扮演男主角的行当是___。",
+  options: ["装孤", "装旦", "末泥"],
+  answer: 2,
+  explanation: "末泥是宋杂剧中扮演男主角的行当。"
+},
+{
+  question: "南宋时，留在北方的杂剧称___。",
+  options: ["南戏", "金院本", "元杂剧"],
+  answer: 1,
+  explanation: "金院本是南宋时期北方地区的杂剧形式。"
+},
+{
+  question: "___创作的《窦娥冤》，是元杂剧中的经典作品。",
+  options: ["马致远", "关汉卿", "王实甫"],
+  answer: 1,
+  explanation: "关汉卿创作了《窦娥冤》等经典元杂剧。"
+},
+{
+  question: "有南戏“曲祖”之称的是由高明创作的___。",
+  options: ["《琵琶记》", "《荆钗记》", "《拜月亭》"],
+  answer: 0,
+  explanation: "高明《琵琶记》被誉为南戏“曲祖”。"
+},
+{
+  question: "宋代流行的弓弦乐器“奚琴”是___的前身。",
+  options: ["胡琴", "马头琴", "轧筝"],
+  answer: 0,
+  explanation: "奚琴是胡琴类乐器的前身。"
+},
+{
+  question: "元代琵琶曲___反映北方少数民族的狩猎生活。",
+  options: ["《潇湘水云》", "《海青拿天鹅》", "《十面埋伏》"],
+  answer: 1,
+  explanation: "《海青拿天鹅》反映北方狩猎生活，是元代琵琶曲代表作。"
+},
+{
+  question: "宋代浙派创始人郭沔创作的琴曲是___。",
+  options: ["《潇湘水云》", "《海青拿天鹅》", "《十面埋伏》"],
+  answer: 0,
+  explanation: "郭沔创作了琴曲《潇湘水云》。"
+},
+{
+  question: "《乐书》的作者是___。",
+  options: ["陈旸", "王灼", "郭沔"],
+  answer: 0,
+  explanation: "陈旸著有《乐书》，是中国最早的综合性音乐著作。"
+},
+{
+  question: "___编写了中国最早的琴史专著《琴史》。",
+  options: ["王灼", "朱长文", "朱权"],
+  answer: 1,
+  explanation: "朱长文编写了中国第一部琴史专著《琴史》。"
+},
+{
+  question: "元代燕南芝庵所撰___是我国第一部声乐理论专著。",
+  options: ["《乐书》", "《唱论》", "《碧鸡漫志》"],
+  answer: 1,
+  explanation: "《唱论》是我国第一部声乐理论专著。"
+},
+{
+  question: "南宋乐律学家蔡元定发明的律学成果是___。",
+  options: ["三分损益律", "十八律", "六十律"],
+  answer: 1,
+  explanation: "蔡元定创立了十八律理论。"
+},
+
+// 六、明清代
+{
+  question: "明代冯梦龙汇编的歌曲集不包括___。",
+  options: ["《山歌》", "《挂枝儿》", "《白雪遗音》"],
+  answer: 2,
+  explanation: "《白雪遗音》是清代华广生编选的歌曲集。"
+},
+{
+  question: "蒲松龄编写的___用小曲曲牌唱《聊斋》故事。",
+  options: ["聊斋俚曲", "聊斋唱曲", "聊斋时调"],
+  answer: 0,
+  explanation: "蒲松龄编写了聊斋俚曲，用民间曲牌演唱《聊斋》故事。"
+},
+{
+  question: "以下属于明代“四大声腔”的是___。",
+  options: ["二黄腔", "海盐腔", "梆子腔"],
+  answer: 1,
+  explanation: "明代四大声腔：昆山腔、弋阳腔、海盐腔、余姚腔。"
+},
+{
+  question: "明代___对昆山腔进行改革。",
+  options: ["顾坚", "魏长生", "魏良辅"],
+  answer: 2,
+  explanation: "魏良辅对昆山腔进行改革，使其更加细腻婉转。"
+},
+{
+  question: "改革后，第一部搬上舞台的昆曲作品是___。",
+  options: ["《浣纱记》", "《牡丹亭》", "《桃花扇》"],
+  answer: 0,
+  explanation: "《浣纱记》是第一部搬上舞台的昆曲作品。"
+},
+{
+  question: "清代洪昇创作了著名昆曲剧目___。",
+  options: ["《还魂记》", "《长生殿》", "《桃花扇》"],
+  answer: 1,
+  explanation: "洪昇创作了昆曲《长生殿》。"
+},
+{
+  question: "清代华秋苹编订刊印了第一部___。",
+  options: ["古琴谱", "琵琶谱", "器乐合奏谱"],
+  answer: 1,
+  explanation: "华秋苹编订了我国第一部正式刊印的琵琶谱《琵琶谱》。"
+},
+{
+  question: "明代徐上瀛所著___是古琴美学著作。",
+  options: ["《弦索备考》", "《谿山琴况》", "《琴史》"],
+  answer: 1,
+  explanation: "徐上瀛《谿山琴况》是重要的古琴美学著作。"
+},
+{
+  question: "我国第一部器乐合奏谱是荣斋编写的___。",
+  options: ["《弦索备考》", "《谿山琴况》", "《琴史》"],
+  answer: 0,
+  explanation: "《弦索备考》是我国第一部器乐合奏谱。"
+},
+{
+  question: "___是最早刊印的琴曲谱集。",
+  options: ["《李氏谱》", "《神奇秘谱》", "《琴史》"],
+  answer: 1,
+  explanation: "《神奇秘谱》是现存最早刊印的琴曲谱集。"
+},
+{
+  question: "明代朱载堉创立了中国的十二平均律___。",
+  options: ["新法密率", "新法密率", "新律"],
+  answer: 0,
+  explanation: "朱载堉将他的十二平均律理论称为“新法密率”。"
+},
+
+// 七、明清中西音乐交流
+{
+  question: "在___朝，西方钢琴首次流入中国。",
+  options: ["元", "明", "清"],
+  answer: 1,
+  explanation: "明代万历年间，意大利传教士利玛窦将西方古钢琴（Clavichord）带入中国。"
+},
+{
+  question: "中国第一部中文欧洲乐理著作《律吕纂要》的作者是___。",
+  options: ["利玛窦", "德里格", "徐日升"],
+  answer: 2,
+  explanation: "徐日升著有《律吕纂要》，是中国第一部中文欧洲乐理著作。"
+},
+{
+  question: "明代流传到日本的歌曲集是___。",
+  options: ["《白雪遗音》", "《魏氏乐谱》", "《乐书要录》"],
+  answer: 1,
+  explanation: "《魏氏乐谱》是明代流传到日本的歌曲集。"
+},
+
+// 八、思考拓展题（论述类）
+{
+  question: "思考题：朱载堉是世界范围内设立十二平均律的第一人，当今中国所使用的十二平均律，是由朱载堉创立的。（判断此说法是否可信）",
+  options: ["可信，朱载堉确实首创十二平均律", "不完全可信，需具体分析", "不可信，现代十二平均律源于欧洲"],
+  answer: 1,
+  explanation: "朱载堉是世界首位用数学方法计算出十二平均律的人（1581年），但现代通行的十二平均律标准主要基于欧洲的实践和发展，两者虽有联系但并不完全相同。"
+},
+{
+  question: "思考题：“新法密率”传到了欧洲，欧洲人接纳了朱载堉的十二平均律，把它认定为国际通行的标准律制。（判断此说法是否可信）",
+  options: ["完全可信", "有一定可能性", "缺乏确凿证据，多为推测"],
+  answer: 2,
+  explanation: "目前没有确凿证据证明朱载堉的“新法密率”直接传到欧洲并影响了欧洲的十二平均律发展。两者可能是独立发展的，或通过间接途径产生影响。"
 }
-/* ========= 六、明清时期 + 中西音乐交流 ========= */
-
-questions.push(
-
-{
-  question: "明代宫廷音乐制度的核心机构是：",
-  options: ["教坊司", "梨园", "钟鼓司"],
-  answer: 0,
-  explanation: "明代设立教坊司，专职管理宫廷音乐、舞蹈和艺人。"
-},
-
-{
-  question: "明代用于宫廷礼仪和祭祀的音乐主要属于：",
-  options: ["燕乐", "雅乐", "俗乐"],
-  answer: 1,
-  explanation: "雅乐在明代仍作为官方礼仪、祭祀音乐的重要形式存在。"
-},
-
-{
-  question: "明代戏曲声腔中，最早成熟并影响深远的是：",
-  options: ["昆山腔", "弋阳腔", "高腔"],
-  answer: 0,
-  explanation: "昆山腔（昆曲）在明代中后期高度成熟，成为戏曲正声。"
-},
-
-{
-  question: "被誉为“百戏之祖”的戏曲声腔是：",
-  options: ["昆曲", "京剧", "南戏"],
-  answer: 0,
-  explanation: "昆曲对后世众多戏曲剧种产生深远影响，被称为“百戏之祖”。"
-},
-
-{
-  question: "昆曲在表演艺术上的突出特点是：",
-  options: ["节奏明快", "文辞典雅、唱腔细腻", "结构紧凑"],
-  answer: 1,
-  explanation: "昆曲以曲词典雅、唱腔婉转细腻著称。"
-},
-
-{
-  question: "明代著名戏曲理论家、提出“曲以载道”的是：",
-  options: ["王骥德", "汤显祖", "徐渭"],
-  answer: 0,
-  explanation: "王骥德在戏曲理论中强调戏曲的思想内涵和艺术规范。"
-},
-
-{
-  question: "汤显祖的“临川四梦”不包括：",
-  options: ["《牡丹亭》", "《紫钗记》", "《西厢记》"],
-  answer: 2,
-  explanation: "《西厢记》作者为王实甫，并非汤显祖作品。"
-},
-
-{
-  question: "清代戏曲发展的总体趋势是：",
-  options: ["昆曲独盛", "地方戏兴起", "宫廷戏曲衰落"],
-  answer: 1,
-  explanation: "清代大量地方戏曲兴起，戏曲艺术更加多样化。"
-},
-
-{
-  question: "京剧形成于清代中期，其重要声腔来源不包括：",
-  options: ["西皮", "二黄", "昆腔"],
-  answer: 2,
-  explanation: "京剧以西皮、二黄为主要声腔体系，昆腔并非其核心来源。"
-},
-
-{
-  question: "被视为京剧形成重要标志的事件是：",
-  options: ["徽班进京", "花雅之争", "南北合流"],
-  answer: 0,
-  explanation: "乾隆年间徽班进京，为京剧的形成奠定基础。"
-},
-
-{
-  question: "清代宫廷中专为皇帝演戏设立的机构是：",
-  options: ["升平署", "南府", "教坊司"],
-  answer: 0,
-  explanation: "升平署是清代管理宫廷戏曲演出的专门机构。"
-},
-
-{
-  question: "清代琴学发展繁荣，出现大量琴谱，其中最具代表性的是：",
-  options: ["《神奇秘谱》", "《梅庵琴谱》", "《琴学入门》"],
-  answer: 0,
-  explanation: "《神奇秘谱》成书于明代，但对清代琴学影响极大，被广泛传承。"
-},
-
-{
-  question: "明清时期民歌与说唱艺术的重要特征是：",
-  options: ["宫廷化", "地域性强", "完全书面化"],
-  answer: 1,
-  explanation: "明清民间音乐具有鲜明地域风格，与地方方言密切相关。"
-},
-
-{
-  question: "最早系统记录中国音乐理论并介绍给西方的传教士是：",
-  options: ["利玛窦", "郎世宁", "汤若望"],
-  answer: 0,
-  explanation: "利玛窦在中西文化交流中介绍了中国音乐与律学。"
-},
-
-{
-  question: "清代康熙时期编订的大型律学著作是：",
-  options: ["《乐律全书》", "《律吕正义》", "《乐书》"],
-  answer: 1,
-  explanation: "《律吕正义》系统总结并规范了清代律学理论。"
-},
-
-{
-  question: "《律吕正义》的主要理论基础是：",
-  options: ["三分损益法", "十二平均律", "五度相生律"],
-  answer: 1,
-  explanation: "该书吸收并确立了十二平均律理论。"
-},
-
-{
-  question: "最早将十二平均律系统引入中国并加以理论阐述的是：",
-  options: ["朱载堉", "蔡元定", "沈括"],
-  answer: 0,
-  explanation: "朱载堉在明代已科学推导出十二平均律，是世界音乐史的重要成就。"
-},
-
-{
-  question: "明清中西音乐交流的主要特点是：",
-  options: ["以中国输出为主", "以西方单向输入为主", "双向交流"],
-  answer: 2,
-  explanation: "明清时期中西音乐在理论、乐器等方面呈现双向交流。"
-},
-
-{
-  question: "从整体上看，明清音乐文化发展的主要趋势是：",
-  options: ["高度统一", "多元并存", "全面衰落"],
-  answer: 1,
-  explanation: "明清时期宫廷、文人、民间、地方戏曲音乐多元并存。"
-}
-
 ];
-</script>
+
 /* ========= 系统状态 ========= */
 let wrongList = [];
 let answered = 0;
 let score = 0;
 let timer = 0;
 let interval = null;
+let currentQuestions = [];
 
 /* ========= 初始化 ========= */
 function init(list) {
   document.getElementById("quiz").innerHTML = "";
   answered = 0;
   score = 0;
+  currentQuestions = [...list];
   updateStats();
-  list.forEach((q, index) => renderQuestion(q, index));
+  document.getElementById("total").innerText = currentQuestions.length;
+  
+  // 添加试卷标题
+  const titleDiv = document.createElement("div");
+  titleDiv.className = "card";
+  titleDiv.innerHTML = "<h2 style='text-align:center;'>中国古代音乐史复习试卷</h2>";
+  document.getElementById("quiz").appendChild(titleDiv);
+  
+  // 按章节分组显示题目
+  const sections = [
+    { title: "一、远古、夏、商", start: 0, end: 6 },
+    { title: "二、西周（一）基础题", start: 7, end: 15 },
+    { title: "二、西周（二）曾侯乙编钟与先秦乐论", start: 16, end: 24 },
+    { title: "三、秦汉魏晋南北朝", start: 25, end: 50 },
+    { title: "四、隋唐（一）乐律与乐部", start: 51, end: 58 },
+    { title: "四、隋唐（二）音乐机构与乐种", start: 59, end: 73 },
+    { title: "四、隋唐（三）琴乐与说唱", start: 74, end: 81 },
+    { title: "五、宋金元", start: 82, end: 106 },
+    { title: "六、明清代", start: 107, end: 117 },
+    { title: "七、明清中西音乐交流", start: 118, end: 120 },
+    { title: "八、思考拓展题", start: 121, end: 122 }
+  ];
+  
+  sections.forEach(section => {
+    if (section.start < currentQuestions.length) {
+      // 添加章节标题
+      const sectionTitle = document.createElement("div");
+      sectionTitle.className = "section-title";
+      sectionTitle.innerText = section.title;
+      document.getElementById("quiz").appendChild(sectionTitle);
+      
+      // 添加本章节题目
+      for (let i = section.start; i <= Math.min(section.end, currentQuestions.length - 1); i++) {
+        renderQuestion(currentQuestions[i], i + 1);
+      }
+    }
+  });
 }
 
 function renderQuestion(q, index) {
   const div = document.createElement("div");
   div.className = "card";
 
-  div.innerHTML = `<strong>${index + 1}. ${q.question}</strong>`;
+  div.innerHTML = `<span class="question-num">第${index}题</span><strong>${q.question}</strong>`;
 
   q.options.forEach((opt, i) => {
     const o = document.createElement("div");
     o.className = "option";
-    o.innerText = opt;
+    o.innerText = `${String.fromCharCode(65 + i)}. ${opt}`;
     o.onclick = () => check(o, q, i);
     div.appendChild(o);
   });
 
   const ans = document.createElement("div");
   ans.className = "answer";
-  ans.innerHTML = `<strong>正确答案：</strong>${q.options[q.answer]}<br><strong>解析：</strong>${q.explanation}`;
+  ans.innerHTML = `<strong>正确答案：</strong>${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}<br><strong>解析：</strong>${q.explanation}`;
   div.appendChild(ans);
 
   document.getElementById("quiz").appendChild(div);
 }
 
 function check(el, q, i) {
-  const ops = el.parentNode.querySelectorAll(".option");
+  const parent = el.parentNode;
+  const ops = parent.querySelectorAll(".option");
+  const answerDiv = parent.querySelector(".answer");
+  
+  // 防止重复点击
   ops.forEach(o => o.onclick = null);
 
   answered++;
+  
+  // 检查答案
   if (i === q.answer) {
     el.classList.add("correct");
     score++;
   } else {
     el.classList.add("wrong");
+    // 显示正确答案
     ops[q.answer].classList.add("correct");
-    if (!wrongList.includes(q)) wrongList.push(q);
+    // 添加到错题本
+    if (!wrongList.some(wq => wq.question === q.question)) {
+      wrongList.push(q);
+    }
   }
-  el.parentNode.querySelector(".answer").style.display = "block";
+  
+  // 显示解析
+  answerDiv.style.display = "block";
+  
+  // 滚动到下一题
+  setTimeout(() => {
+    const nextCard = parent.nextElementSibling;
+    if (nextCard) {
+      nextCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, 500);
+  
   updateStats();
 }
 
 function updateStats() {
   document.getElementById("score").innerText = score;
   document.getElementById("done").innerText = answered;
+  const progress = (answered / currentQuestions.length) * 100;
+  document.getElementById("progress").style.width = `${progress}%`;
+  
+  // 如果所有题目都答完
+  if (answered >= currentQuestions.length) {
+    setTimeout(() => {
+      endExam();
+    }, 1000);
+  }
 }
 
 function endExam() {
   clearInterval(interval);
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
   document.getElementById("result").innerHTML = `
     <h3>考试结束</h3>
-    <p>总题数：${questions.length}</p>
-    <p>正确：${score}</p>
-    <p>错误：${wrongList.length}</p>
+    <p>总题数：${currentQuestions.length}</p>
+    <p>正确：${score}题</p>
+    <p>错误：${wrongList.length}题</p>
+    <p>正确率：${((score / currentQuestions.length) * 100).toFixed(1)}%</p>
+    <p>用时：${document.getElementById("time").innerText}</p>
+    <br>
+    <button onclick="location.reload()">重新开始</button>
+    <button onclick="redoWrong()">错题重做</button>
   `;
 }
 
@@ -937,27 +1090,41 @@ function redoWrong() {
     alert("没有错题");
     return;
   }
+  
+  clearInterval(interval);
+  timer = 0;
+  updateTimer();
+  startTimer();
+  
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("result").style.display = "none";
   init(wrongList);
-  document.getElementById("result").innerHTML = "<h3>错题重做模式</h3>";
+  alert(`错题重做模式，共${wrongList.length}题`);
 }
 
 function toggleDark() {
   document.body.classList.toggle("dark");
 }
 
+function updateTimer() {
+  const m = String(Math.floor(timer / 60)).padStart(2, "0");
+  const s = String(timer % 60).padStart(2, "0");
+  document.getElementById("time").innerText = `${m}:${s}`;
+}
+
 /* ========= 计时器 ========= */
 function startTimer() {
   interval = setInterval(() => {
     timer++;
-    const m = String(Math.floor(timer / 60)).padStart(2, "0");
-    const s = String(timer % 60).padStart(2, "0");
-    document.getElementById("time").innerText = `${m}:${s}`;
+    updateTimer();
   }, 1000);
 }
 
-startTimer();
-init(questions);
+// 初始化页面
+document.addEventListener('DOMContentLoaded', function() {
+  init(questions);
+  startTimer();
+});
 </script>
 </body>
 </html>
-
